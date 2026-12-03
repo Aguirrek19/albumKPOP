@@ -1,0 +1,253 @@
+/* ==========================================================================
+   Paleta
+   --plum   #1c0b18  fondo profundo / portada
+   --ink    #4a1830  texto sobre la postal
+   --petal  #ffd4de  pétalo claro
+   --rose   #e8627f  acento (único)
+   Tipografías: Cormorant Garamond (títulos, cursiva) + Jost (texto)
+   ========================================================================== */
+:root {
+  --plum: #1c0b18;
+  --ink: #4a1830;
+  --petal: #ffd4de;
+  --rose: #e8627f;
+  --serif: "Cormorant Garamond", "Times New Roman", serif;
+  --sans: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--plum);
+  color: #fff;
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(80% 60% at 50% 40%, #3a1630 0%, #14080f 72%);
+  pointer-events: none;
+}
+
+.viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* --------------------------------------------------------------------------
+   Escenario: JS le asigna width/height en px (720×1280 → viewport completo).
+   container-type permite que la UI interna escale con unidades cq.
+   -------------------------------------------------------------------------- */
+.stage {
+  position: relative;
+  container-type: size;
+  width: min(720px, calc(100vw - 48px));
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 28px;
+  background:
+    radial-gradient(120% 80% at 50% 18%, #fbe3ea 0%, #efb3c4 52%, #b95f7e 100%);
+  box-shadow: 0px 40px 90px 0px rgba(8, 2, 6, 0.55);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.stage:focus-visible { outline: 3px solid var(--rose); outline-offset: 6px; }
+.stage.is-landing { cursor: default; background: #14080f; }
+.stage.is-landing:focus-visible { outline: none; }
+
+#lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Postal
+   -------------------------------------------------------------------------- */
+.postal-ui {
+  --u: min(1cqw, 0.5625cqh);          /* 1u = 1% del ancho de referencia 100×(9:16) */
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(var(--u) * 60) calc(var(--u) * 40) calc(var(--u) * 64);
+  color: var(--ink);
+  text-align: center;
+  pointer-events: none;
+}
+.postal-top {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(var(--u) * 4.4);
+  letter-spacing: 0.04em;
+}
+.postal-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: calc(var(--u) * 4.2);
+  letter-spacing: 0.03em;
+  transition: letter-spacing 0.5s cubic-bezier(.2,.8,.2,1), color 0.4s ease;
+}
+.pulse-dot {
+  width: calc(var(--u) * 1.6);
+  height: calc(var(--u) * 1.6);
+  border-radius: 50%;
+  background: var(--rose);
+  box-shadow: 0 0 0 0 rgba(232, 98, 127, 0.6);
+  animation: pulse 2.2s ease-out infinite;
+}
+.stage.is-hover .postal-hint { letter-spacing: 0.09em; color: #2a0c1c; }
+.stage.is-hover .pulse-dot { transform: scale(1.5); }
+.pulse-dot { transition: transform 0.4s ease; }
+
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(232, 98, 127, 0.55); }
+  70%  { box-shadow: 0 0 0 calc(var(--u) * 2.4) rgba(232, 98, 127, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(232, 98, 127, 0); }
+}
+
+/* --------------------------------------------------------------------------
+   Landing
+   -------------------------------------------------------------------------- */
+.landing-ui {
+  --u: min(1cqw, 0.5625cqh);
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--u) * 64) calc(var(--u) * 64) calc(var(--u) * 72);
+  color: #fff;
+  pointer-events: none;
+  text-shadow: 0 2px 24px rgba(40, 8, 28, 0.55);
+}
+.landing-ui > * { max-width: 100%; }
+.landing-item { opacity: 0; }
+
+.landing-artist {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: calc(var(--u) * 3.6);
+  letter-spacing: 0.04em;
+  padding-right: calc(var(--u) * 14);      /* deja libre el botón de sonido */
+}
+.landing-title {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: calc(var(--u) * 13);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+.landing-sub {
+  margin-top: calc(var(--u) * 2.4);
+  max-width: 34ch;
+  font-weight: 300;
+  font-size: calc(var(--u) * 2.5);
+  line-height: 1.5;
+}
+.landing-actions {
+  margin-top: calc(var(--u) * 4);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 3);
+  text-shadow: none;
+}
+
+.chip {
+  pointer-events: auto;
+  cursor: pointer;
+  font: 400 calc(var(--u) * 2.3) / 1 var(--sans);
+  color: #fff;
+  padding: calc(var(--u) * 1.8) calc(var(--u) * 3);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: background 0.3s ease, transform 0.3s cubic-bezier(.2,.8,.2,1), border-color 0.3s ease;
+}
+.chip:hover { background: rgba(255, 255, 255, 0.26); transform: translateY(-2px); border-color: #fff; }
+.chip:active { transform: translateY(0) scale(0.98); }
+.chip:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.keys-hint {
+  font-weight: 300;
+  font-size: calc(var(--u) * 2.1);
+  opacity: 0.85;
+}
+kbd {
+  font: 500 0.85em var(--sans);
+  padding: 0.15em 0.55em;
+  margin-left: 0.4em;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* Destello de transición */
+.veil {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(90% 70% at 50% 45%, #fff6f8 0%, #ffd4de 60%, #f2a6bb 100%);
+}
+
+/* --------------------------------------------------------------------------
+   Botón mute (siempre visible)
+   -------------------------------------------------------------------------- */
+.mute-btn {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 16px 0 14px;
+  color: #fff;
+  font: 400 14px/1 var(--sans);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(28, 11, 24, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s cubic-bezier(.2,.8,.2,1);
+}
+.mute-btn:hover { background: rgba(232, 98, 127, 0.75); border-color: #fff; transform: translateY(-1px); }
+.mute-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.mute-btn .icon-off { opacity: 0; }
+.mute-btn.is-muted .icon-on { opacity: 0; }
+.mute-btn.is-muted .icon-off { opacity: 1; }
+.mute-btn.is-muted { color: rgba(255, 255, 255, 0.75); }
+
+@media (max-width: 480px) {
+  .mute-label { display: none; }
+  .mute-btn { padding: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot { animation: none; }
+}

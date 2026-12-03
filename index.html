@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hanami — Postal interactiva</title>
+  <meta name="theme-color" content="#14080f">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Versiones fijas de Three.js y GSAP (sin build; sirve con cualquier servidor estático) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/+esm"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="backdrop" id="backdrop" aria-hidden="true"></div>
+
+  <div class="viewport">
+    <!-- Un único escenario y un único canvas: postal y landing comparten el mismo contexto de Three.js -->
+    <main id="stage" class="stage" tabindex="0" role="button"
+          aria-label="Abrir el álbum. Pulsa Enter o Espacio, o haz clic">
+      <canvas id="lienzo"></canvas>
+
+      <!-- Capa de la postal -->
+      <div class="postal-ui" id="postal-ui">
+        <p class="postal-top postal-item" data-bind="artist"></p>
+        <p class="postal-hint postal-item">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Haz clic para entrar</span>
+        </p>
+      </div>
+
+      <!-- Capa de la landing -->
+      <section class="landing-ui" id="landing-ui" aria-label="Landing del álbum">
+        <p class="landing-artist landing-item" data-bind="artist"></p>
+        <div class="landing-bottom">
+          <h2 class="landing-title landing-item" data-bind="title"></h2>
+          <p class="landing-sub landing-item" data-bind="subtitle"></p>
+          <div class="landing-actions landing-item">
+            <button type="button" id="btn-back" class="chip">Volver a la postal <kbd>Esc</kbd></button>
+            <span class="keys-hint">Silenciar <kbd>M</kbd></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Destello que oculta el cambio de fondo durante la transición -->
+      <div class="veil" id="veil" aria-hidden="true"></div>
+    </main>
+  </div>
+
+  <!-- Mute siempre visible -->
+  <button type="button" id="mute" class="mute-btn" aria-pressed="false" aria-label="Silenciar audio (M)">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/>
+      <g class="icon-on"><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></g>
+      <g class="icon-off"><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/></g>
+    </svg>
+    <span class="mute-label">Sonido activado</span>
+  </button>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
