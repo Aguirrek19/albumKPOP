@@ -1,12 +1,4 @@
-/**
- * main.js — Inicialización de Three.js y lógica principal.
- *
- * Un solo renderer, una sola escena, una sola cámara: la postal (álbum) y la
- * landing (modelo + HDRI + pétalos) conviven en el mismo contexto y la
- * transición es una línea de tiempo de GSAP, no un cambio de página.
- *
- * Para personalizar textos y rutas de archivos edita CONFIG.
- */
+
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
